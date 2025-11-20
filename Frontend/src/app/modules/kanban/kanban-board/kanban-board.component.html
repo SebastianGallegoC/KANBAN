@@ -1,0 +1,142 @@
+<!--
+  kanban-board.component.html
+  Template del tablero Kanban con drag & drop
+  Autor: Sistema Kanban
+  Fecha: 19/11/2025
+-->
+
+<div class="kanban-container">
+  <!-- Toolbar -->
+  <mat-toolbar color="primary">
+    <span>Tablero Kanban</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="downloadPdf()" matTooltip="Exportar PDF">
+      <mat-icon>picture_as_pdf</mat-icon>
+    </button>
+    <button mat-icon-button (click)="downloadExcel()" matTooltip="Exportar Excel">
+      <mat-icon>table_chart</mat-icon>
+    </button>
+    <button mat-icon-button (click)="loadTasks()" matTooltip="Actualizar">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <!-- Loading spinner -->
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <!-- Tablero Kanban -->
+  <div class="kanban-board" *ngIf="!loading">
+    <!-- Columna Pendiente -->
+    <div class="kanban-column">
+      <div class="column-header pending">
+        <h3>Pendiente</h3>
+        <span class="task-count">{{ pendingTasks.length }}</span>
+      </div>
+      
+      <div class="tasks-container"
+           cdkDropList
+           #pendingList="cdkDropList"
+           [cdkDropListData]="pendingTasks"
+           [cdkDropListConnectedTo]="[inProgressList, completedList]"
+           (cdkDropListDropped)="drop($event, 0)">
+        
+        <div class="task-card" 
+             *ngFor="let task of pendingTasks" 
+             cdkDrag
+             [class]="getPriorityClass(task.priority)">
+          <div class="task-header">
+            <h4>{{ task.title }}</h4>
+            <mat-icon class="priority-icon">flag</mat-icon>
+          </div>
+          <p class="task-description">{{ task.description }}</p>
+          <div class="task-footer">
+            <span class="assigned-user" *ngIf="task.assignedToUserName">
+              <mat-icon>person</mat-icon>
+              {{ task.assignedToUserName }}
+            </span>
+            <span class="due-date" *ngIf="task.dueDate">
+              <mat-icon>event</mat-icon>
+              {{ task.dueDate | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna En Progreso -->
+    <div class="kanban-column">
+      <div class="column-header in-progress">
+        <h3>En Progreso</h3>
+        <span class="task-count">{{ inProgressTasks.length }}</span>
+      </div>
+      
+      <div class="tasks-container"
+           cdkDropList
+           #inProgressList="cdkDropList"
+           [cdkDropListData]="inProgressTasks"
+           [cdkDropListConnectedTo]="[pendingList, completedList]"
+           (cdkDropListDropped)="drop($event, 1)">
+        
+        <div class="task-card" 
+             *ngFor="let task of inProgressTasks" 
+             cdkDrag
+             [class]="getPriorityClass(task.priority)">
+          <div class="task-header">
+            <h4>{{ task.title }}</h4>
+            <mat-icon class="priority-icon">flag</mat-icon>
+          </div>
+          <p class="task-description">{{ task.description }}</p>
+          <div class="task-footer">
+            <span class="assigned-user" *ngIf="task.assignedToUserName">
+              <mat-icon>person</mat-icon>
+              {{ task.assignedToUserName }}
+            </span>
+            <span class="due-date" *ngIf="task.dueDate">
+              <mat-icon>event</mat-icon>
+              {{ task.dueDate | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna Completado -->
+    <div class="kanban-column">
+      <div class="column-header completed">
+        <h3>Completado</h3>
+        <span class="task-count">{{ completedTasks.length }}</span>
+      </div>
+      
+      <div class="tasks-container"
+           cdkDropList
+           #completedList="cdkDropList"
+           [cdkDropListData]="completedTasks"
+           [cdkDropListConnectedTo]="[pendingList, inProgressList]"
+           (cdkDropListDropped)="drop($event, 2)">
+        
+        <div class="task-card" 
+             *ngFor="let task of completedTasks" 
+             cdkDrag
+             [class]="getPriorityClass(task.priority)">
+          <div class="task-header">
+            <h4>{{ task.title }}</h4>
+            <mat-icon class="priority-icon">flag</mat-icon>
+          </div>
+          <p class="task-description">{{ task.description }}</p>
+          <div class="task-footer">
+            <span class="assigned-user" *ngIf="task.assignedToUserName">
+              <mat-icon>person</mat-icon>
+              {{ task.assignedToUserName }}
+            </span>
+            <span class="due-date" *ngIf="task.dueDate">
+              <mat-icon>event</mat-icon>
+              {{ task.dueDate | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

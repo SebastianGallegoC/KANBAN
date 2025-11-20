@@ -1,0 +1,46 @@
+# .gitignore para el proyecto completo Sistema Kanban
+
+# Backend (.NET)
+Backend/bin/
+Backend/obj/
+Backend/src/*/bin/
+Backend/src/*/obj/
+Backend/*.user
+Backend/*.suo
+Backend/.vs/
+Backend/src/API/Logs/
+Backend/src/API/appsettings.Development.json
+
+# Frontend (Angular)
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.angular/
+Frontend/*.log
+Frontend/npm-debug.log*
+Frontend/yarn-debug.log*
+Frontend/yarn-error.log*
+
+# Base de datos
+*.mdf
+*.ldf
+*.bak
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Logs
+*.log
+logs/
+
+# Archivos de configuración sensibles (descomentar si no quieres subirlos)
+# Backend/src/API/appsettings.json
+# Frontend/src/environments/environment.prod.ts
