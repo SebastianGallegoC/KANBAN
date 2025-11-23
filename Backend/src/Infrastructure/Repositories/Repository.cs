@@ -8,6 +8,7 @@
 using System.Linq.Expressions;
 using KanbanSystem.Core.Entities;
 using KanbanSystem.Core.Interfaces;
+using KanbanSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace KanbanSystem.Infrastructure.Repositories;

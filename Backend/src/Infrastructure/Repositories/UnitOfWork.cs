@@ -7,6 +7,7 @@
 
 using KanbanSystem.Core.Entities;
 using KanbanSystem.Core.Interfaces;
+using KanbanSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace KanbanSystem.Infrastructure.Repositories;

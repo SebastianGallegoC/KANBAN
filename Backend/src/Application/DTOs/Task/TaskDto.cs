@@ -17,8 +17,8 @@ public class TaskDto
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public TaskStatus Status { get; set; }
-    public TaskPriority Priority { get; set; }
+    public KanbanSystem.Core.Enums.TaskStatus Status { get; set; }
+    public KanbanSystem.Core.Enums.TaskPriority Priority { get; set; }
     public int Order { get; set; }
     public DateTime? DueDate { get; set; }
     public int ProjectId { get; set; }
@@ -35,7 +35,7 @@ public class CreateTaskDto
 {
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public TaskPriority Priority { get; set; } = TaskPriority.Medium;
+    public KanbanSystem.Core.Enums.TaskPriority Priority { get; set; } = KanbanSystem.Core.Enums.TaskPriority.Medium;
     public DateTime? DueDate { get; set; }
     public int ProjectId { get; set; }
     public int? AssignedToUserId { get; set; }
@@ -49,7 +49,7 @@ public class UpdateTaskDto
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public TaskPriority Priority { get; set; }
+    public KanbanSystem.Core.Enums.TaskPriority Priority { get; set; }
     public DateTime? DueDate { get; set; }
     public int? AssignedToUserId { get; set; }
 }
@@ -60,7 +60,7 @@ public class UpdateTaskDto
 public class UpdateTaskStatusDto
 {
     public int TaskId { get; set; }
-    public TaskStatus NewStatus { get; set; }
+    public KanbanSystem.Core.Enums.TaskStatus NewStatus { get; set; }
     public int NewOrder { get; set; }
 }
 

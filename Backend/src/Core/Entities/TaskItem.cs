@@ -27,12 +27,12 @@ public class TaskItem : BaseEntity
     /// <summary>
     /// Estado actual de la tarea (Pending, InProgress, Completed)
     /// </summary>
-    public TaskStatus Status { get; set; } = TaskStatus.Pending;
+    public Enums.TaskStatus Status { get; set; } = Enums.TaskStatus.Pending;
 
     /// <summary>
     /// Prioridad de la tarea (Low, Medium, High)
     /// </summary>
-    public TaskPriority Priority { get; set; } = TaskPriority.Medium;
+    public Enums.TaskPriority Priority { get; set; } = Enums.TaskPriority.Medium;
 
     /// <summary>
     /// Orden de la tarea dentro de su columna

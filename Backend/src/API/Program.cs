@@ -7,7 +7,6 @@
 
 using System.Text;
 using FluentValidation;
-using FluentValidation.AspNetCore;
 using KanbanSystem.API.Middlewares;
 using KanbanSystem.Application.Interfaces;
 using KanbanSystem.Application.Services;
@@ -79,7 +78,7 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
 // ===== CONFIGURACIÓN DE FLUENT VALIDATION =====
-builder.Services.AddFluentValidationAutoValidation();
+// Nota: FluentValidation se usa manualmente en los servicios
 builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestDtoValidator>();
 
 // ===== CONFIGURACIÓN DE CONTROLLERS =====
