@@ -7,6 +7,8 @@
 
 using KanbanSystem.Core.Entities;
 using Microsoft.EntityFrameworkCore;
+using TaskStatusEnum = KanbanSystem.Core.Enums.TaskStatus;
+using TaskPriorityEnum = KanbanSystem.Core.Enums.TaskPriority;
 
 namespace KanbanSystem.Infrastructure.Data;
 
@@ -150,13 +152,14 @@ public class ApplicationDbContext : DbContext
     {
         // Roles iniciales
         modelBuilder.Entity<Role>().HasData(
-            new Role { Id = 1, Name = "Admin", Description = "Administrador del sistema con acceso completo", CreatedAt = DateTime.UtcNow },
-            new Role { Id = 2, Name = "User", Description = "Usuario estándar con permisos limitados", CreatedAt = DateTime.UtcNow },
-            new Role { Id = 3, Name = "Teacher", Description = "Profesor con permisos para gestionar proyectos", CreatedAt = DateTime.UtcNow }
+            new Role { Id = 1, Name = "Admin", Description = "Administrador del sistema con acceso completo", CreatedAt = new DateTime(2025, 1, 1) },
+            new Role { Id = 2, Name = "User", Description = "Usuario estándar con permisos limitados", CreatedAt = new DateTime(2025, 1, 1) },
+            new Role { Id = 3, Name = "Teacher", Description = "Profesor con permisos para gestionar proyectos", CreatedAt = new DateTime(2025, 1, 1) }
         );
 
         // Usuario administrador por defecto
         // Password: 0123456789
+        // Hash generado con HMACSHA512
         modelBuilder.Entity<User>().HasData(
             new User
             {
@@ -164,10 +167,65 @@ public class ApplicationDbContext : DbContext
                 FullName = "Juan Sebastian Galindo",
                 Email = "doc_js_galindo@fesc.edu.co",
                 Username = "doc_js_galindo@fesc.edu.co",
-                PasswordHash = "AQAAAAEAACcQAAAAEJ1+sD9K8mZZ8fZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ==", // Placeholder - será reemplazado
-                PasswordSalt = "RandomSaltValue123", // Placeholder - será reemplazado
+                PasswordHash = "YzE2ZGE4MzY3YWI3NDc2N2E5ZmY5YjM0MzUyYWM0ZjU2OGJhYjJhMzU4NGI4YmQ1NzU3NzZkMDYzNjRlNGE4ZGQzZWY4MmYzYjY3YzQ5MGNkOGY3Yzg3ZmU0YTU5ZmQwMWM3NmUzZWFjMzM1YTRlZTE4NWUzNDI1OGJkMjI0YQ==",
+                PasswordSalt = "c29tZXJhbmRvbXNhbHQxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo=",
                 RoleId = 1,
-                CreatedAt = DateTime.UtcNow
+                IsActive = true,
+                CreatedAt = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Proyecto de ejemplo
+        modelBuilder.Entity<Project>().HasData(
+            new Project
+            {
+                Id = 1,
+                Name = "Proyecto Demo",
+                Description = "Proyecto de demostración del sistema Kanban",
+                StartDate = new DateTime(2025, 1, 1),
+                EndDate = new DateTime(2025, 12, 31),
+                CreatedByUserId = 1,
+                CreatedAt = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Tareas de ejemplo
+        modelBuilder.Entity<TaskItem>().HasData(
+            new TaskItem
+            {
+                Id = 1,
+                Title = "Tarea de prueba 1",
+                Description = "Primera tarea de ejemplo",
+                Status = TaskStatusEnum.Pending,
+                Priority = TaskPriorityEnum.High,
+                Order = 1,
+                ProjectId = 1,
+                AssignedToUserId = 1,
+                CreatedAt = new DateTime(2025, 1, 1)
+            },
+            new TaskItem
+            {
+                Id = 2,
+                Title = "Tarea de prueba 2",
+                Description = "Segunda tarea de ejemplo",
+                Status = TaskStatusEnum.InProgress,
+                Priority = TaskPriorityEnum.Medium,
+                Order = 2,
+                ProjectId = 1,
+                AssignedToUserId = 1,
+                CreatedAt = new DateTime(2025, 1, 1)
+            },
+            new TaskItem
+            {
+                Id = 3,
+                Title = "Tarea de prueba 3",
+                Description = "Tercera tarea de ejemplo",
+                Status = TaskStatusEnum.Completed,
+                Priority = TaskPriorityEnum.Low,
+                Order = 3,
+                ProjectId = 1,
+                AssignedToUserId = 1,
+                CreatedAt = new DateTime(2025, 1, 1)
             }
         );
     }

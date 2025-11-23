@@ -142,33 +142,35 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // ===== INICIALIZAR BASE DE DATOS =====
+// Variables para mantener la conexión de SQLite en memoria abierta durante toda la aplicación
+IServiceScope? sqliteScope = null;
+ApplicationDbContext? sqliteContext = null;
+
 if (useSqlite)
 {
-    using (var scope = app.Services.CreateScope())
+    try
     {
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        context.Database.OpenConnection(); // Mantener la conexión abierta para SQLite en memoria
-        context.Database.EnsureCreated(); // Crear esquema
-        
-        // Verificar si ya tiene datos
-        if (!context.Roles.Any())
-        {
-            Log.Information("🔧 Inicializando base de datos SQLite con datos semilla...");
-            // Los datos semilla se crean automáticamente desde OnModelCreating
-        }
+        sqliteScope = app.Services.CreateScope();
+        sqliteContext = sqliteScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        sqliteContext.Database.OpenConnection(); // Mantener la conexión abierta para SQLite en memoria
+        sqliteContext.Database.EnsureCreated(); // Crear esquema con seed data
+        Log.Information("✅ Base de datos SQLite inicializada correctamente");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "❌ Error inicializando base de datos SQLite");
+        throw;
     }
 }
 
 // ===== MIDDLEWARES =====
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// Swagger habilitado para desarrollo
+app.UseSwagger();
+app.UseSwaggerUI();
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection(); // Comentado temporalmente para desarrollo local
 app.UseCors("AllowAngularApp");
 app.UseAuthentication();
 app.UseAuthorization();
@@ -176,4 +178,6 @@ app.MapControllers();
 
 // ===== INICIAR APLICACIÓN =====
 Log.Information("Iniciando Kanban System API...");
+Log.Information("Ejecutando app.Run() en http://localhost:5000");
 app.Run();
+Log.Information("✅ Aplicación finalizada correctamente");
