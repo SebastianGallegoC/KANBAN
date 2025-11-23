@@ -30,9 +30,22 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 // ===== CONFIGURACIÓN DE BASE DE DATOS =====
-// NOTA: Reemplazar la cadena de conexión en appsettings.json con credenciales reales
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Detectar automáticamente si usar SQLite (local) o SQL Server (configurado)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
+var useSqlite = connectionString.Contains("fake_server_name") || string.IsNullOrWhiteSpace(connectionString);
+
+if (useSqlite)
+{
+    Log.Warning("⚠️ Usando SQLite en memoria (base de datos temporal). Configura SQL Server en appsettings.json para persistencia.");
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlite("DataSource=:memory:"));
+}
+else
+{
+    Log.Information("✅ Usando SQL Server configurado.");
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlServer(connectionString));
+}
 
 // ===== CONFIGURACIÓN DE CORS =====
 builder.Services.AddCors(options =>
@@ -127,6 +140,24 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+// ===== INICIALIZAR BASE DE DATOS =====
+if (useSqlite)
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        context.Database.OpenConnection(); // Mantener la conexión abierta para SQLite en memoria
+        context.Database.EnsureCreated(); // Crear esquema
+        
+        // Verificar si ya tiene datos
+        if (!context.Roles.Any())
+        {
+            Log.Information("🔧 Inicializando base de datos SQLite con datos semilla...");
+            // Los datos semilla se crean automáticamente desde OnModelCreating
+        }
+    }
+}
 
 // ===== MIDDLEWARES =====
 app.UseMiddleware<ErrorHandlingMiddleware>();
