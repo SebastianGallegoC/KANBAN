@@ -156,14 +156,14 @@ public class ApplicationDbContext : DbContext
         );
 
         // Usuario administrador por defecto
-        // Password: Admin123! (debe ser cambiado en producción)
+        // Password: 0123456789
         modelBuilder.Entity<User>().HasData(
             new User
             {
                 Id = 1,
-                FullName = "Administrador del Sistema",
-                Email = "admin@kanban.com",
-                Username = "admin",
+                FullName = "Juan Sebastian Galindo",
+                Email = "doc_js_galindo@fesc.edu.co",
+                Username = "doc_js_galindo@fesc.edu.co",
                 PasswordHash = "AQAAAAEAACcQAAAAEJ1+sD9K8mZZ8fZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ8vZ0qZ==", // Placeholder - será reemplazado
                 PasswordSalt = "RandomSaltValue123", // Placeholder - será reemplazado
                 RoleId = 1,
