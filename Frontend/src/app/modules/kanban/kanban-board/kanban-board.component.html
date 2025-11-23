@@ -10,6 +10,9 @@
   <mat-toolbar color="primary">
     <span>Tablero Kanban</span>
     <span class="spacer"></span>
+    <button mat-flat-button color="accent" (click)="openCreateTaskDialog()" style="margin-right: 16px;">
+      <mat-icon>add</mat-icon> Nueva tarea
+    </button>
     <button mat-icon-button (click)="downloadPdf()" matTooltip="Exportar PDF">
       <mat-icon>picture_as_pdf</mat-icon>
     </button>
@@ -49,6 +52,12 @@
           <div class="task-header">
             <h4>{{ task.title }}</h4>
             <mat-icon class="priority-icon">flag</mat-icon>
+            <button mat-icon-button color="primary" (click)="openEditTaskDialog(task)" matTooltip="Editar tarea">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteTask(task)" matTooltip="Eliminar tarea">
+              <mat-icon>delete</mat-icon>
+            </button>
           </div>
           <p class="task-description">{{ task.description }}</p>
           <div class="task-footer">
@@ -86,6 +95,9 @@
           <div class="task-header">
             <h4>{{ task.title }}</h4>
             <mat-icon class="priority-icon">flag</mat-icon>
+            <button mat-icon-button color="warn" (click)="deleteTask(task)" matTooltip="Eliminar tarea">
+              <mat-icon>delete</mat-icon>
+            </button>
           </div>
           <p class="task-description">{{ task.description }}</p>
           <div class="task-footer">
@@ -123,6 +135,9 @@
           <div class="task-header">
             <h4>{{ task.title }}</h4>
             <mat-icon class="priority-icon">flag</mat-icon>
+            <button mat-icon-button color="warn" (click)="deleteTask(task)" matTooltip="Eliminar tarea">
+              <mat-icon>delete</mat-icon>
+            </button>
           </div>
           <p class="task-description">{{ task.description }}</p>
           <div class="task-footer">

@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>{{ data.task ? 'Editar Tarea' : 'Nueva Tarea' }}</h2>
+<form [formGroup]="taskForm" (ngSubmit)="onSave()">
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Título</mat-label>
+    <input matInput formControlName="title" required />
+  </mat-form-field>
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Descripción</mat-label>
+    <textarea matInput formControlName="description" required></textarea>
+  </mat-form-field>
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Prioridad</mat-label>
+    <mat-select formControlName="priority">
+      <mat-option [value]="0">Baja</mat-option>
+      <mat-option [value]="1">Media</mat-option>
+      <mat-option [value]="2">Alta</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Fecha Límite</mat-label>
+    <input matInput [matDatepicker]="picker" formControlName="dueDate" required />
+    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </mat-form-field>
+  <!-- Puedes agregar campos para projectId y assignedToUserId si lo deseas -->
+  <div mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onCancel()">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="taskForm.invalid">Guardar</button>
+  </div>
+</form>

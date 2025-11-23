@@ -96,11 +96,20 @@ export class AuthService {
   /**
    * Almacena la sesión en localStorage
    */
-  private setSession(authResult: LoginResponse): void {
+  public setSession(authResult: LoginResponse): void {
     localStorage.setItem('access_token', authResult.token);
     localStorage.setItem('refresh_token', authResult.refreshToken);
     localStorage.setItem('token_expiration', authResult.tokenExpiration.toString());
     localStorage.setItem('current_user', JSON.stringify(authResult.user));
+  }
+
+  /**
+   * Refresca el token de acceso
+   */
+  refreshToken(refreshToken: string): Promise<ApiResponse<LoginResponse>> {
+    return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/refresh-token`, { token: this.getToken(), refreshToken })
+      .toPromise()
+      .then(res => res as ApiResponse<LoginResponse>);
   }
 
   /**

@@ -1,3 +1,5 @@
+
+
 /**
  * kanban-board.component.ts
  * Componente del tablero Kanban con drag & drop
@@ -10,6 +12,12 @@ import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/dr
 import { TaskService } from '../../../core/services/task.service';
 import { Task, TaskStatus } from '../../../core/models/task.model';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { KanbanTaskDialogComponent } from './kanban-task-dialog.component';
+
+
+import { CreateTaskDto, Task as TaskModel } from '../../../core/models/task.model';
+
 
 @Component({
   selector: 'app-kanban-board',
@@ -17,6 +25,8 @@ import { MatDialog } from '@angular/material/dialog';
   styleUrls: ['./kanban-board.component.scss']
 })
 export class KanbanBoardComponent implements OnInit {
+    // ...otros métodos y propiedades...
+
   pendingTasks: Task[] = [];
   inProgressTasks: Task[] = [];
   completedTasks: Task[] = [];
@@ -25,11 +35,49 @@ export class KanbanBoardComponent implements OnInit {
 
   constructor(
     private taskService: TaskService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
     this.loadTasks();
+  }
+
+  openCreateTaskDialog(): void {
+    const dialogRef = this.dialog.open(KanbanTaskDialogComponent, {
+      width: '400px',
+      data: {}
+    });
+    dialogRef.afterClosed().subscribe((result: CreateTaskDto) => {
+      if (result) {
+        this.taskService.createTask(result).subscribe({
+          next: () => this.loadTasks(),
+          error: (error) => console.error('Error al crear tarea', error)
+        });
+      }
+    });
+  }
+
+  deleteTask(task: TaskModel): void {
+    if (confirm('¿Seguro que deseas eliminar esta tarea?')) {
+      this.taskService.deleteTask(task.id).subscribe({
+        next: (response) => {
+          if (response && response.success) {
+            this.snackBar.open('Tarea eliminada correctamente', 'Cerrar', { duration: 2000 });
+            // Eliminar de los arrays locales
+            this.pendingTasks = this.pendingTasks.filter(t => t.id !== task.id);
+            this.inProgressTasks = this.inProgressTasks.filter(t => t.id !== task.id);
+            this.completedTasks = this.completedTasks.filter(t => t.id !== task.id);
+          } else {
+            this.snackBar.open('No se pudo eliminar la tarea', 'Cerrar', { duration: 3000 });
+          }
+        },
+        error: (error) => {
+          console.error('Error al eliminar tarea', error);
+          this.snackBar.open('Error al eliminar tarea', 'Cerrar', { duration: 3000 });
+        }
+      });
+    }
   }
 
   /**
@@ -154,5 +202,39 @@ export class KanbanBoardComponent implements OnInit {
       case 0: return 'priority-low';
       default: return '';
     }
+  }
+
+  openEditTaskDialog(task: TaskModel): void {
+    const dialogRef = this.dialog.open(KanbanTaskDialogComponent, {
+      width: '400px',
+      data: { task }
+    });
+    dialogRef.afterClosed().subscribe((result: Partial<TaskModel>) => {
+      if (result) {
+        // Construir el DTO de actualización
+        const updateDto = {
+          id: task.id,
+          title: result.title ?? '',
+          description: result.description ?? '',
+          priority: result.priority ?? 0,
+          dueDate: result.dueDate ?? undefined,
+          assignedToUserId: result.assignedToUserId !== undefined && result.assignedToUserId !== null ? result.assignedToUserId : undefined
+        };
+        this.taskService.updateTask(task.id, updateDto).subscribe({
+          next: (response) => {
+            if (response && response.success) {
+              this.snackBar.open('Tarea actualizada', 'Cerrar', { duration: 2000 });
+              this.loadTasks();
+            } else {
+              this.snackBar.open('No se pudo actualizar la tarea', 'Cerrar', { duration: 3000 });
+            }
+          },
+          error: (error) => {
+            console.error('Error al actualizar tarea', error);
+            this.snackBar.open('Error al actualizar tarea', 'Cerrar', { duration: 3000 });
+          }
+        });
+      }
+    });
   }
 }

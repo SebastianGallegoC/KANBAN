@@ -9,6 +9,6 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5000/api', // URL del backend
+  apiUrl: 'https://localhost:7001/api',
   apiTimeout: 30000
 };

@@ -7,8 +7,8 @@
 
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, throwError, from } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 import { Router } from '@angular/router';
 
@@ -33,8 +33,31 @@ export class AuthInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
         if (error.status === 401) {
-          // Token expirado o inválido
-          this.authService.logout();
+          // Intentar refresh automático del token
+          const refreshToken = localStorage.getItem('refresh_token');
+          if (refreshToken) {
+            return from(this.authService.refreshToken(refreshToken)).pipe(
+              switchMap((refreshResponse: any) => {
+                if (refreshResponse && refreshResponse.success && refreshResponse.data) {
+                  this.authService.setSession(refreshResponse.data);
+                  // Reintentar la petición original con el nuevo token
+                  const newToken = refreshResponse.data.token;
+                  const clonedRequest = request.clone({
+                    setHeaders: {
+                      Authorization: `Bearer ${newToken}`
+                    }
+                  });
+                  return next.handle(clonedRequest);
+                } else {
+                  this.authService.logout();
+                  return throwError(() => error);
+                }
+              })
+            );
+          } else {
+            this.authService.logout();
+            return throwError(() => error);
+          }
         }
         return throwError(() => error);
       })

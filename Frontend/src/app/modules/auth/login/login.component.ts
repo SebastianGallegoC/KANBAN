@@ -9,6 +9,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { FeedbackService } from '../../../core/services/feedback.service';
 
 @Component({
   selector: 'app-login',
@@ -23,14 +24,15 @@ export class LoginComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
+    private feedbackService: FeedbackService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     // Redirigir si ya está autenticado
-    if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/dashboard']);
-    }
+      if (this.authService.isAuthenticated()) {
+        this.router.navigate(['/kanban']);
+      }
 
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required, Validators.minLength(3)]],
@@ -52,14 +54,18 @@ export class LoginComponent implements OnInit {
     this.authService.login(this.loginForm.value).subscribe({
       next: (response) => {
         if (response.success) {
-          this.router.navigate(['/dashboard']);
+            this.feedbackService.showMessage('¡Bienvenido!');
+            this.router.navigate(['/kanban']);
         } else {
+          this.feedbackService.showMessage(response.message || 'Error al iniciar sesión');
           this.errorMessage = response.message;
         }
         this.loading = false;
       },
       error: (error) => {
-        this.errorMessage = error.error?.message || 'Error al iniciar sesión';
+        const msg = error.error?.message || 'Error al iniciar sesión';
+        this.feedbackService.showMessage(msg);
+        this.errorMessage = msg;
         this.loading = false;
       }
     });

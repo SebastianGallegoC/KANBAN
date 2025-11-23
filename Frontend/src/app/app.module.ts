@@ -13,13 +13,18 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 // Material Design
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 
 // Core
@@ -32,12 +37,14 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LoginComponent } from './modules/auth/login/login.component';
 import { KanbanBoardComponent } from './modules/kanban/kanban-board/kanban-board.component';
+import { KanbanTaskDialogComponent } from './modules/kanban/kanban-board/kanban-task-dialog.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     LoginComponent,
-    KanbanBoardComponent
+    KanbanBoardComponent,
+    KanbanTaskDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -55,6 +62,12 @@ import { KanbanBoardComponent } from './modules/kanban/kanban-board/kanban-board
     MatIconModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
+    MatSnackBarModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatSelectModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
     DragDropModule
   ],
   providers: [
