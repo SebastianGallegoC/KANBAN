@@ -76,6 +76,19 @@ public class TaskService : ITaskService
 
     public async Task<TaskDto> CreateTaskAsync(CreateTaskDto createTaskDto, int createdByUserId)
     {
+        // Validar que el proyecto existe y está activo
+        var project = await _unitOfWork.Projects.GetByIdAsync(createTaskDto.ProjectId);
+        if (project == null)
+            throw new ArgumentException($"El proyecto con ID {createTaskDto.ProjectId} no existe o está inactivo.");
+
+        // Validar que el usuario asignado existe y está activo (si se especifica)
+        if (createTaskDto.AssignedToUserId.HasValue)
+        {
+            var assignedUser = await _unitOfWork.Users.GetByIdAsync(createTaskDto.AssignedToUserId.Value);
+            if (assignedUser == null)
+                throw new ArgumentException($"El usuario asignado con ID {createTaskDto.AssignedToUserId.Value} no existe o está inactivo.");
+        }
+
         var tasks = await _unitOfWork.Tasks.FindAsync(t => t.ProjectId == createTaskDto.ProjectId);
         var maxOrder = tasks.Any() ? tasks.Max(t => t.Order) : 0;
 

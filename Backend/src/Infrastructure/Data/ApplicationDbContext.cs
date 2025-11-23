@@ -141,25 +141,21 @@ public class ApplicationDbContext : DbContext
         });
 
         // Datos semilla (Seed Data)
-        SeedData(modelBuilder);
-    }
+        // Generar hash y salt para la contraseña "0123456789"
+        string password = "0123456789";
+        string passwordHash, passwordSalt;
+        using (var hmac = new System.Security.Cryptography.HMACSHA512())
+        {
+            passwordSalt = Convert.ToBase64String(hmac.Key);
+            passwordHash = Convert.ToBase64String(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password)));
+        }
 
-    /// <summary>
-    /// Datos iniciales para la base de datos
-    /// </summary>
-    /// <param name="modelBuilder">Constructor del modelo</param>
-    private void SeedData(ModelBuilder modelBuilder)
-    {
-        // Roles iniciales
         modelBuilder.Entity<Role>().HasData(
             new Role { Id = 1, Name = "Admin", Description = "Administrador del sistema con acceso completo", CreatedAt = new DateTime(2025, 1, 1) },
             new Role { Id = 2, Name = "User", Description = "Usuario estándar con permisos limitados", CreatedAt = new DateTime(2025, 1, 1) },
             new Role { Id = 3, Name = "Teacher", Description = "Profesor con permisos para gestionar proyectos", CreatedAt = new DateTime(2025, 1, 1) }
         );
 
-        // Usuario administrador por defecto
-        // Password: 0123456789
-        // Hash generado con HMACSHA512
         modelBuilder.Entity<User>().HasData(
             new User
             {
@@ -167,8 +163,8 @@ public class ApplicationDbContext : DbContext
                 FullName = "Juan Sebastian Galindo",
                 Email = "doc_js_galindo@fesc.edu.co",
                 Username = "doc_js_galindo@fesc.edu.co",
-                PasswordHash = "YzE2ZGE4MzY3YWI3NDc2N2E5ZmY5YjM0MzUyYWM0ZjU2OGJhYjJhMzU4NGI4YmQ1NzU3NzZkMDYzNjRlNGE4ZGQzZWY4MmYzYjY3YzQ5MGNkOGY3Yzg3ZmU0YTU5ZmQwMWM3NmUzZWFjMzM1YTRlZTE4NWUzNDI1OGJkMjI0YQ==",
-                PasswordSalt = "c29tZXJhbmRvbXNhbHQxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo=",
+                PasswordHash = passwordHash,
+                PasswordSalt = passwordSalt,
                 RoleId = 1,
                 IsActive = true,
                 CreatedAt = new DateTime(2025, 1, 1)

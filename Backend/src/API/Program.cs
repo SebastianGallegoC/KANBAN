@@ -32,13 +32,14 @@ builder.Host.UseSerilog();
 // ===== CONFIGURACIÓN DE BASE DE DATOS =====
 // Detectar automáticamente si usar SQLite (local) o SQL Server (configurado)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
-var useSqlite = connectionString.Contains("fake_server_name") || string.IsNullOrWhiteSpace(connectionString);
+var dbProvider = builder.Configuration["DatabaseProvider"] ?? "SQLite";
+var useSqlite = dbProvider.Equals("SQLite", StringComparison.OrdinalIgnoreCase);
 
 if (useSqlite)
 {
-    Log.Warning("⚠️ Usando SQLite en memoria (base de datos temporal). Configura SQL Server en appsettings.json para persistencia.");
+    Log.Warning("⚠️ Usando SQLite local (KanbanLocal.db). Cambia a SQL Server en appsettings.json para producción.");
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseSqlite("DataSource=:memory:"));
+        options.UseSqlite(connectionString));
 }
 else
 {
@@ -142,25 +143,11 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // ===== INICIALIZAR BASE DE DATOS =====
-// Variables para mantener la conexión de SQLite en memoria abierta durante toda la aplicación
-IServiceScope? sqliteScope = null;
-ApplicationDbContext? sqliteContext = null;
-
-if (useSqlite)
+using (var scope = app.Services.CreateScope())
 {
-    try
-    {
-        sqliteScope = app.Services.CreateScope();
-        sqliteContext = sqliteScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        sqliteContext.Database.OpenConnection(); // Mantener la conexión abierta para SQLite en memoria
-        sqliteContext.Database.EnsureCreated(); // Crear esquema con seed data
-        Log.Information("✅ Base de datos SQLite inicializada correctamente");
-    }
-    catch (Exception ex)
-    {
-        Log.Error(ex, "❌ Error inicializando base de datos SQLite");
-        throw;
-    }
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.EnsureCreated(); // Crea las tablas y aplica el seed si no existen
+    Log.Information($"Base de datos inicializada y migrada para el provider: {(useSqlite ? "SQLite" : "SQL Server")}");
 }
 
 // ===== MIDDLEWARES =====
