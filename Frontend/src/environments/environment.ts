@@ -9,7 +9,8 @@
 
 export const environment = {
   production: false,
-  apiUrl: '/api',
+  apiUrl: 'http://IP_DEL_VPS:5000/api',
   apiTimeout: 30000
 };
+
 

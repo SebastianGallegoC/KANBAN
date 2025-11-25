@@ -7,7 +7,8 @@
 
 export const environment = {
   production: true,
-  apiUrl: '/api', // use same-origin and nginx proxy inside Docker
+  apiUrl: 'http://IP_DEL_VPS:5000/api',
   apiTimeout: 30000
 };
+
 
