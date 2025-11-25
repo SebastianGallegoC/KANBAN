@@ -130,7 +130,12 @@ public class TaskService : ITaskService
 
     public async Task<bool> DeleteTaskAsync(int id)
     {
-        return await _unitOfWork.Tasks.DeleteAsync(id);
+        var result = await _unitOfWork.Tasks.DeleteAsync(id);
+        if (result)
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        return result;
     }
 
     public async Task<TaskDto> UpdateTaskStatusAsync(UpdateTaskStatusDto updateStatusDto)

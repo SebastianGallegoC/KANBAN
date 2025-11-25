@@ -26,9 +26,9 @@ export class KanbanTaskDialogComponent {
       title: [this.data.task?.title || '', Validators.required],
       description: [this.data.task?.description || '', Validators.required],
       priority: [this.data.task?.priority || 0, Validators.required],
-      dueDate: [this.data.task?.dueDate || '', Validators.required],
+      dueDate: [this.data.task?.dueDate || null],
       projectId: [this.data.task?.projectId || 1, Validators.required],
-      assignedToUserId: [this.data.task?.assignedToUserId || 1, Validators.required]
+      assignedToUserId: [this.data.task?.assignedToUserId || null]
     });
   }
 

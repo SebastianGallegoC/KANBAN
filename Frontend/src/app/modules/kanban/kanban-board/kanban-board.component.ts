@@ -48,11 +48,33 @@ export class KanbanBoardComponent implements OnInit {
       width: '400px',
       data: {}
     });
-    dialogRef.afterClosed().subscribe((result: CreateTaskDto) => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        this.taskService.createTask(result).subscribe({
-          next: () => this.loadTasks(),
-          error: (error) => console.error('Error al crear tarea', error)
+        // Construir el DTO de creación asegurando que coincida con el backend
+        const createDto: CreateTaskDto = {
+          title: result.title,
+          description: result.description,
+          priority: result.priority,
+          projectId: result.projectId || 1, // Asegurar que projectId siempre esté presente
+          dueDate: result.dueDate || undefined
+        };
+        
+        // Solo incluir assignedToUserId si tiene un valor válido (no null, undefined, ni 0)
+        if (result.assignedToUserId && result.assignedToUserId > 0) {
+          createDto.assignedToUserId = result.assignedToUserId;
+        }
+        
+        this.taskService.createTask(createDto).subscribe({
+          next: (response) => {
+            if (response && response.success) {
+              this.snackBar.open('Tarea creada correctamente', 'Cerrar', { duration: 2000 });
+              this.loadTasks();
+            }
+          },
+          error: (error) => {
+            console.error('Error al crear tarea', error);
+            this.snackBar.open('Error al crear tarea', 'Cerrar', { duration: 3000 });
+          }
         });
       }
     });
@@ -209,21 +231,26 @@ export class KanbanBoardComponent implements OnInit {
       width: '400px',
       data: { task }
     });
-    dialogRef.afterClosed().subscribe((result: Partial<TaskModel>) => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        // Construir el DTO de actualización
-        const updateDto = {
+        // Construir el DTO de actualización que coincida exactamente con UpdateTaskDto del backend
+        const updateDto: any = {
           id: task.id,
-          title: result.title ?? '',
-          description: result.description ?? '',
-          priority: result.priority ?? 0,
-          dueDate: result.dueDate ?? undefined,
-          assignedToUserId: result.assignedToUserId !== undefined && result.assignedToUserId !== null ? result.assignedToUserId : undefined
+          title: result.title || '',
+          description: result.description || '',
+          priority: result.priority !== undefined ? result.priority : 0,
+          dueDate: result.dueDate || undefined
         };
+        
+        // Solo incluir assignedToUserId si tiene un valor válido (no null, undefined, ni 0)
+        if (result.assignedToUserId && result.assignedToUserId > 0) {
+          updateDto.assignedToUserId = result.assignedToUserId;
+        }
+        
         this.taskService.updateTask(task.id, updateDto).subscribe({
           next: (response) => {
             if (response && response.success) {
-              this.snackBar.open('Tarea actualizada', 'Cerrar', { duration: 2000 });
+              this.snackBar.open('Tarea actualizada correctamente', 'Cerrar', { duration: 2000 });
               this.loadTasks();
             } else {
               this.snackBar.open('No se pudo actualizar la tarea', 'Cerrar', { duration: 3000 });
