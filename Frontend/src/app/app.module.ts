@@ -64,7 +64,6 @@ import { KanbanTaskDialogComponent } from './modules/kanban/kanban-board/kanban-
     MatTooltipModule,
     MatSnackBarModule,
     MatDialogModule,
-    MatButtonModule,
     MatSelectModule,
     MatDatepickerModule,
     MatNativeDateModule,

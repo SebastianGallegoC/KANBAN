@@ -7,7 +7,7 @@
 
 export const environment = {
   production: true,
-  apiUrl: 'http://kanban-backend.captain.localhost/api',
+  apiUrl: '/api', // use same-origin and nginx proxy inside Docker
   apiTimeout: 30000
 };
 
