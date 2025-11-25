@@ -30,23 +30,33 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 // ===== CONFIGURACIÓN DE BASE DE DATOS =====
-// Detectar automáticamente si usar SQLite (local) o SQL Server (configurado)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
 var dbProvider = builder.Configuration["DatabaseProvider"] ?? "SQLite";
-var useSqlite = dbProvider.Equals("SQLite", StringComparison.OrdinalIgnoreCase);
 
-if (useSqlite)
+if (dbProvider.Equals("SQLite", StringComparison.OrdinalIgnoreCase))
 {
-    Log.Warning("⚠️ Usando SQLite local (KanbanLocal.db). Cambia a SQL Server en appsettings.json para producción.");
+    Log.Warning("⚠️ Usando SQLite local (KanbanLocal.db). Cambia a otro provider en appsettings.json para producción.");
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.UseSqlite(connectionString));
 }
-else
+else if (dbProvider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+{
+    Log.Information("✅ Usando PostgreSQL configurado.");
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
+else if (dbProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
 {
     Log.Information("✅ Usando SQL Server configurado.");
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.UseSqlServer(connectionString));
 }
+else
+{
+    throw new Exception($"Proveedor de base de datos no soportado: {dbProvider}");
+}
+
+
 
 // ===== CONFIGURACIÓN DE CORS =====
 builder.Services.AddCors(options =>
@@ -62,7 +72,8 @@ builder.Services.AddCors(options =>
 
 // ===== CONFIGURACIÓN DE JWT =====
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSettings["SecretKey"] ?? "SuperSecretKeyForJWT_ChangeInProduction_32CharactersMinimum!";
+var secretKey = jwtSettings["SecretKey"] ?? "...";
+
 
 builder.Services.AddAuthentication(options =>
 {
@@ -147,7 +158,8 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.EnsureCreated(); // Crea las tablas y aplica el seed si no existen
-    Log.Information($"Base de datos inicializada y migrada para el provider: {(useSqlite ? "SQLite" : "SQL Server")}");
+    Log.Information($"Base de datos inicializada y migrada para el provider: {dbProvider}");
+
 }
 
 // ===== MIDDLEWARES =====

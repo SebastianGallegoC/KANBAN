@@ -7,6 +7,7 @@
 
 export const environment = {
   production: true,
-  apiUrl: 'https://api-production.kanban.com/api', // URL del backend en producción
+  apiUrl: 'http://backend:5000/api', // backend en Docker Compose
   apiTimeout: 30000
 };
+

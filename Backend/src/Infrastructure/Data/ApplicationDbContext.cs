@@ -58,6 +58,12 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Helper local function to create UTC DateTime instances
+        DateTime Utc(int year, int month, int day)
+        {
+            return new DateTime(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+        }
+
         // Configuración de la entidad User
         modelBuilder.Entity<User>(entity =>
         {
@@ -151,9 +157,9 @@ public class ApplicationDbContext : DbContext
         }
 
         modelBuilder.Entity<Role>().HasData(
-            new Role { Id = 1, Name = "Admin", Description = "Administrador del sistema con acceso completo", CreatedAt = new DateTime(2025, 1, 1) },
-            new Role { Id = 2, Name = "User", Description = "Usuario estándar con permisos limitados", CreatedAt = new DateTime(2025, 1, 1) },
-            new Role { Id = 3, Name = "Teacher", Description = "Profesor con permisos para gestionar proyectos", CreatedAt = new DateTime(2025, 1, 1) }
+            new Role { Id = 1, Name = "Admin", Description = "Administrador del sistema con acceso completo", CreatedAt = Utc(2025, 1, 1) },
+            new Role { Id = 2, Name = "User", Description = "Usuario estándar con permisos limitados", CreatedAt = Utc(2025, 1, 1) },
+            new Role { Id = 3, Name = "Teacher", Description = "Profesor con permisos para gestionar proyectos", CreatedAt = Utc(2025, 1, 1) }
         );
 
         modelBuilder.Entity<User>().HasData(
@@ -167,7 +173,7 @@ public class ApplicationDbContext : DbContext
                 PasswordSalt = passwordSalt,
                 RoleId = 1,
                 IsActive = true,
-                CreatedAt = new DateTime(2025, 1, 1)
+                CreatedAt = Utc(2025, 1, 1)
             }
         );
 
@@ -178,10 +184,10 @@ public class ApplicationDbContext : DbContext
                 Id = 1,
                 Name = "Proyecto Demo",
                 Description = "Proyecto de demostración del sistema Kanban",
-                StartDate = new DateTime(2025, 1, 1),
-                EndDate = new DateTime(2025, 12, 31),
+                StartDate = Utc(2025, 1, 1),
+                EndDate = Utc(2025, 12, 31),
                 CreatedByUserId = 1,
-                CreatedAt = new DateTime(2025, 1, 1)
+                CreatedAt = Utc(2025, 1, 1)
             }
         );
 
@@ -197,7 +203,7 @@ public class ApplicationDbContext : DbContext
                 Order = 1,
                 ProjectId = 1,
                 AssignedToUserId = 1,
-                CreatedAt = new DateTime(2025, 1, 1)
+                CreatedAt = Utc(2025, 1, 1)
             },
             new TaskItem
             {
@@ -209,7 +215,7 @@ public class ApplicationDbContext : DbContext
                 Order = 2,
                 ProjectId = 1,
                 AssignedToUserId = 1,
-                CreatedAt = new DateTime(2025, 1, 1)
+                CreatedAt = Utc(2025, 1, 1)
             },
             new TaskItem
             {
@@ -221,7 +227,7 @@ public class ApplicationDbContext : DbContext
                 Order = 3,
                 ProjectId = 1,
                 AssignedToUserId = 1,
-                CreatedAt = new DateTime(2025, 1, 1)
+                CreatedAt = Utc(2025, 1, 1)
             }
         );
     }
