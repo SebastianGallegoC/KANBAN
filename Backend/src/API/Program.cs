@@ -59,11 +59,14 @@ else
 
 
 // ===== CONFIGURACIÓN DE CORS =====
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() 
+    ?? new[] { "http://localhost:4200" };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularApp", policy =>
     {
-        policy.WithOrigins("http://localhost:4200") // URL del frontend Angular
+        policy.WithOrigins(allowedOrigins) // URLs permitidas desde configuración
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
