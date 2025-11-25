@@ -22,7 +22,7 @@ services:
     build:
       context: .
       dockerfile: Frontend/Dockerfile
-    container-name: kanban-frontend
+    container_name: kanban-frontend
     image: kanban-frontend:latest
     ports:
       - "80:80"
